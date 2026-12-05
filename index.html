@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galleon Solenoid – 2D Sea Battle</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <header id="hud" aria-label="Game Heads-Up Display">
+      <div class="hud-group">
+        <div class="hud-card">
+          <span class="hud-label">ROUND</span>
+          <span id="hud-round" class="hud-value">1 / 5</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">PHASE</span>
+          <span id="hud-phase" class="hud-value">1 / 20</span>
+        </div>
+        <div class="hud-card wide">
+          <span class="hud-label" id="hud-zone-name">Ionized Coastal Waters</span>
+          <div class="bar-track">
+            <div id="phase-progress-bar" class="bar-fill phase-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-card wide">
+          <span class="hud-label">GALLEON HULL (<span id="hud-hp-text">120 / 120</span>)</span>
+          <div class="bar-track">
+            <div id="hp-bar" class="bar-fill hp-fill" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="hud-card wide">
+          <span class="hud-label">SOLENOID PULSE</span>
+          <div class="bar-track">
+            <div id="broadside-bar" class="bar-fill broadside-fill" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-sound" class="icon-btn" type="button" title="Toggle Sound">🔊</button>
+          <button id="btn-pause" class="icon-btn" type="button" title="Pause Game (P)">⏸</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="canvas-stage">
+      <canvas id="game-canvas" width="1100" height="640"></canvas>
+
+      <div id="phase-banner" class="banner hidden" aria-live="polite">
+        <div id="banner-round">ROUND 1</div>
+        <h2 id="banner-title">Phase 1 – First Charge</h2>
+        <p id="banner-subtitle">Neutralize the scout sloops entering the coast.</p>
+      </div>
+
+      <section id="start-screen" class="overlay">
+        <div class="modal-card">
+          <p class="eyebrow">2D ELECTROMAGNETIC NAVAL ACTION</p>
+          <h1>Galleon Solenoid</h1>
+          <p class="subtitle">
+            Command an electromagnetic solenoid-coil galleon across <strong>5 Rounds</strong> and <strong>20 Phases</strong> of high-voltage sea warfare, ending in the Dread Solenoid Finale.
+          </p>
+
+          <div class="flow-grid">
+            <div class="flow-pill"><strong>Round 1</strong><span>Phases 1–4</span></div>
+            <div class="flow-pill"><strong>Round 2</strong><span>Phases 5–8</span></div>
+            <div class="flow-pill"><strong>Round 3</strong><span>Phases 9–12</span></div>
+            <div class="flow-pill"><strong>Round 4</strong><span>Phases 13–16</span></div>
+            <div class="flow-pill"><strong>Round 5</strong><span>Phases 17–20</span></div>
+          </div>
+
+          <div class="controls-box">
+            <h3>Captain's Controls</h3>
+            <ul>
+              <li><kbd>W</kbd> <kbd>S</kbd> or <kbd>↑</kbd> <kbd>↓</kbd> — Drive turbines (Forward / Reverse)</li>
+              <li><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> — Steer rudder (Port / Starboard)</li>
+              <li><kbd>Mouse</kbd> + <kbd>Left Click</kbd> / <kbd>Space</kbd> — Aim &amp; fire Solenoid Rail-Bolt</li>
+              <li><kbd>E</kbd> or <kbd>Right Click</kbd> — Unleash Solenoid EMP Pulse &amp; Broadside Arcs</li>
+              <li><kbd>P</kbd> or <kbd>Esc</kbd> — Pause / Resume battle</li>
+            </ul>
+          </div>
+
+          <button id="btn-start" class="primary-btn" type="button">Start Game</button>
+        </div>
+      </section>
+
+      <section id="pause-screen" class="overlay hidden">
+        <div class="modal-card compact">
+          <p class="eyebrow">REACTOR STANDBY</p>
+          <h2>Battle Paused</h2>
+          <p class="subtitle" id="pause-status">Round 1 • Phase 1</p>
+          <div class="btn-row">
+            <button id="btn-resume" class="primary-btn" type="button">Resume Battle</button>
+            <button id="btn-restart-pause" class="secondary-btn" type="button">Restart Voyage</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="upgrade-screen" class="overlay hidden">
+        <div class="modal-card">
+          <p class="eyebrow" id="upgrade-eyebrow">ROUND 1 CLEARED</p>
+          <h2 id="upgrade-title">Prepare for Next Sector</h2>
+          <p class="subtitle">Select one solenoid refit before sailing into the next round:</p>
+          <div id="upgrade-options" class="upgrade-grid"></div>
+        </div>
+      </section>
+
+      <section id="gameover-screen" class="overlay hidden">
+        <div class="modal-card compact">
+          <p class="eyebrow danger">COIL OVERLOAD • HULL BREACHED</p>
+          <h2>Galleon Sunk</h2>
+          <p class="subtitle" id="gameover-stats">Reached Round 1, Phase 1 • Score: 0</p>
+          <div class="btn-row">
+            <button id="btn-retry-round" class="primary-btn" type="button">Retry Current Round</button>
+            <button id="btn-restart-over" class="secondary-btn" type="button">New Game</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="victory-screen" class="overlay hidden">
+        <div class="modal-card">
+          <p class="eyebrow gold">FINAL VICTORY</p>
+          <h2>Game Completed!</h2>
+          <p class="subtitle">
+            You conquered all <strong>5 Rounds</strong> and <strong>20 Phases</strong>, shattered the Solenoid Dreadnought, and mastered the electric seas!
+          </p>
+          <div id="victory-summary" class="summary-grid"></div>
+          <div class="btn-row">
+            <button id="btn-play-again" class="primary-btn" type="button">Play Again</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
