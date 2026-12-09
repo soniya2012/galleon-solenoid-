@@ -559,3 +559,86 @@ function updatePlayer(dt) {
     firePlayerCannon();
   }
 }
+
+// 24. Update enemy AI navigation, steering, firing patterns, and shock collisions
+function updateEnemies(dt) {
+  const p = state.player;
+  for (let i = state.enemies.length - 1; i >= 0; i--) {
+    const e = state.enemies[i];
+    const dx = p.x - e.x;
+    const dy = p.y - e.y;
+    const dist = Math.hypot(dx, dy);
+    const targetAngle = Math.atan2(dy, dx);
+
+    let desiredAngle = targetAngle;
+    if (e.type !== "fireship" && dist < 190) {
+      desiredAngle = targetAngle + (Math.PI / 2) * e.strafeDir;
+    } else if (e.type === "mortar" && dist < 290) {
+      desiredAngle = targetAngle + Math.PI * 0.65 * e.strafeDir;
+    }
+
+    const diff = Math.atan2(Math.sin(desiredAngle - e.angle), Math.cos(desiredAngle - e.angle));
+    e.angle += Math.sign(diff) * Math.min(Math.abs(diff), 2.2 * dt);
+
+    e.x += Math.cos(e.angle) * e.speed * dt;
+    e.y += Math.sin(e.angle) * e.speed * dt;
+
+    e.x = Math.max(-45, Math.min(WORLD.width + 45, e.x));
+    e.y = Math.max(-45, Math.min(WORLD.height + 45, e.y));
+
+    if (e.type === "fireship" && dist < e.radius + p.radius + 6) {
+      damagePlayer(e.dmg);
+      spawnBurst(e.x, e.y, "#fb923c", 20, 160);
+      playSound("hit");
+      state.enemies.splice(i, 1);
+      continue;
+    }
+
+    e.fireTimer -= dt;
+    if (e.fireTimer <= 0 && dist < 560 && e.type !== "fireship") {
+      e.fireTimer = e.fireRate;
+      const spreadList = e.type === "flagship" ? [-0.22, 0, 0.22] : [0];
+      spreadList.forEach((spread) => {
+        const a = targetAngle + spread;
+        state.projectiles.push({
+          owner: "enemy",
+          x: e.x + Math.cos(a) * e.radius,
+          y: e.y + Math.sin(a) * e.radius,
+          vx: Math.cos(a) * e.projSpeed,
+          vy: Math.sin(a) * e.projSpeed,
+          radius: e.type === "mortar" || e.type === "flagship" ? 7 : 5,
+          dmg: e.dmg,
+          life: 2.3,
+        });
+      });
+    }
+  }
+}
+
+// 25. Apply damage to the player's Solenoid Galleon and handle defeat
+function damagePlayer(amount) {
+  const p = state.player;
+  if (p.invulnTimer > 0 || state.mode !== "playing") return;
+  p.hp = Math.max(0, p.hp - amount);
+  p.invulnTimer = 0.25;
+  spawnBurst(p.x, p.y, "#ff6b6b", 8, 90);
+  playSound("hit");
+
+  if (p.hp <= 0) {
+    state.mode = "gameover";
+    const cfg = PHASES[state.phaseIndex];
+    dom.gameoverStats.textContent = `Reached Round ${cfg.round}, Phase ${cfg.phase} • Score: ${state.score.toLocaleString()}`;
+    dom.gameoverScreen.classList.remove("hidden");
+  }
+}
+
+function handleEnemySunk(index) {
+  const e = state.enemies[index];
+  state.score += e.score;
+  state.shipsSunk++;
+  spawnBurst(e.x, e.y, "#38bdf8", 18, 145);
+  if (Math.random() < 0.3) {
+    state.pickups.push({ x: e.x, y: e.y, kind: Math.random() < 0.68 ? "repair" : "charge", life: 14 });
+  }
+  state.enemies.splice(index, 1);
+}
