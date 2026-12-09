@@ -765,3 +765,118 @@ function updateWorldAndProgression(dt) {
     }
   }
 }
+
+// 28. Render ionized ocean waves, reefs, EMP shockwaves, ships, and storm effects
+function render() {
+  const cfg = PHASES[state.phaseIndex];
+  const theme = ROUND_THEMES[cfg.round];
+
+  const grad = ctx.createLinearGradient(0, 0, 0, WORLD.height);
+  grad.addColorStop(0, theme.waterTop);
+  grad.addColorStop(1, theme.waterBottom);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, WORLD.width, WORLD.height);
+
+  ctx.strokeStyle = "rgba(79, 209, 255, 0.08)";
+  ctx.lineWidth = 2;
+  for (let y = 24; y < WORLD.height; y += 44) {
+    ctx.beginPath();
+    for (let x = 0; x <= WORLD.width; x += 40) {
+      const waveY = y + Math.sin(x * 0.02 + state.waveOffset + y * 0.05) * 4;
+      if (x === 0) ctx.moveTo(x, waveY);
+      else ctx.lineTo(x, waveY);
+    }
+    ctx.stroke();
+  }
+
+  state.reefs.forEach((reef) => {
+    ctx.save();
+    ctx.translate(reef.x, reef.y);
+    ctx.fillStyle = "rgba(79, 209, 255, 0.16)";
+    ctx.beginPath();
+    ctx.arc(0, 0, reef.r + 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#3f4c5e";
+    ctx.strokeStyle = "#7dd3fc";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+      const rad = reef.r * (0.85 + 0.22 * Math.sin(a * 3 + reef.seed));
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (a === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  state.pulseWaves.forEach((w) => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, w.life / w.maxLife);
+    ctx.strokeStyle = "#4fd1ff";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(w.x, w.y, w.radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  state.pickups.forEach((item) => {
+    ctx.save();
+    ctx.translate(item.x, item.y);
+    ctx.fillStyle = item.kind === "repair" ? "#22c55e" : "#0ea5e9";
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.fillRect(-10, -10, 20, 20);
+    ctx.strokeRect(-10, -10, 20, 20);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 13px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(item.kind === "repair" ? "+" : "⚡", 0, 1);
+    ctx.restore();
+  });
+
+  state.particles.forEach((pt) => {
+    ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+    ctx.fillStyle = pt.color;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  state.enemies.forEach((e) => drawShip(e, false));
+  if (state.player) drawShip(state.player, true);
+
+  state.projectiles.forEach((b) => {
+    ctx.save();
+    ctx.fillStyle = b.owner === "player" ? "#4fd1ff" : "#fb7185";
+    ctx.shadowColor = b.owner === "player" ? "#4fd1ff" : "#fb7185";
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  if (theme.rain) {
+    ctx.strokeStyle = "rgba(165, 225, 255, 0.36)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    state.raindrops.forEach((r) => {
+      ctx.moveTo(r.x, r.y);
+      ctx.lineTo(r.x - r.len * 0.25, r.y + r.len);
+    });
+    ctx.stroke();
+  }
+
+  if (state.lightningAlpha > 0) {
+    ctx.fillStyle = `rgba(190, 238, 255, ${state.lightningAlpha})`;
+    ctx.fillRect(0, 0, WORLD.width, WORLD.height);
+  }
+}
