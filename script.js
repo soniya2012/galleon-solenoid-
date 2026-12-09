@@ -937,3 +937,21 @@ function drawShip(ship, isPlayer) {
     ctx.fillRect(ship.x - barW / 2, ship.y - ship.radius - 12, barW * (ship.hp / ship.maxHp), 5);
   }
 }
+
+// 29. Synchronize HUD counters and solenoid energy meters with live game state
+function updateHud() {
+  if (!state.player) return;
+  const cfg = PHASES[state.phaseIndex];
+  const p = state.player;
+  const hpPct = Math.max(0, Math.round((p.hp / p.maxHp) * 100));
+
+  dom.round.textContent = `${cfg.round} / 5`;
+  dom.phase.textContent = `${cfg.phase} / 20`;
+  dom.zoneName.textContent = ROUND_THEMES[cfg.round].name;
+  dom.phaseBar.style.width = `${(cfg.phase / PHASES.length) * 100}%`;
+  dom.hpText.textContent = `${Math.ceil(p.hp)} / ${p.maxHp}`;
+  dom.hpBar.style.width = `${hpPct}%`;
+  dom.hpBar.style.background = hpPct > 50 ? "#38d380" : hpPct > 25 ? "#f0a83a" : "#e45151";
+  dom.broadsideBar.style.width = `${Math.round(p.broadsideCharge)}%`;
+  dom.score.textContent = state.score.toLocaleString();
+}
