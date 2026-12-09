@@ -304,3 +304,55 @@ function startPhase(phaseIdx) {
   showPhaseBanner(cfg);
   updateHud();
 }
+
+// 13. Start a brand new 20-phase Solenoid voyage from Round 1, Phase 1
+function startNewGame() {
+  hideAllOverlays();
+  state.player = createPlayer();
+  state.score = 0;
+  state.shotsFired = 0;
+  state.shotsHit = 0;
+  state.shipsSunk = 0;
+  state.particles = [];
+  state.pulseWaves = [];
+  state.pickups = [];
+  state.mode = "playing";
+  initRain();
+  startPhase(0);
+}
+
+// 14. Retry the first phase of the current round after sinking
+function retryCurrentRound() {
+  hideAllOverlays();
+  const currentRound = PHASES[state.phaseIndex].round;
+  const roundStartIdx = PHASES.findIndex((p) => p.round === currentRound);
+  state.player.hp = state.player.maxHp;
+  state.player.broadsideCharge = 100;
+  state.player.x = WORLD.width * 0.5;
+  state.player.y = WORLD.height * 0.5;
+  state.player.speed = 0;
+  state.mode = "playing";
+  startPhase(roundStartIdx);
+}
+
+// 15. Utility to hide all modal overlays cleanly
+function hideAllOverlays() {
+  dom.startScreen.classList.add("hidden");
+  dom.pauseScreen.classList.add("hidden");
+  dom.upgradeScreen.classList.add("hidden");
+  dom.gameoverScreen.classList.add("hidden");
+  dom.victoryScreen.classList.add("hidden");
+}
+
+// 16. Toggle between active gameplay and the pause modal
+function togglePause() {
+  if (state.mode === "playing") {
+    state.mode = "paused";
+    const cfg = PHASES[state.phaseIndex];
+    dom.pauseStatus.textContent = `Round ${cfg.round} • Phase ${cfg.phase} (${cfg.title})`;
+    dom.pauseScreen.classList.remove("hidden");
+  } else if (state.mode === "paused") {
+    state.mode = "playing";
+    dom.pauseScreen.classList.add("hidden");
+  }
+}
