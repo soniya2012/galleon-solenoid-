@@ -409,3 +409,28 @@ function triggerVictory() {
   `;
   dom.victoryScreen.classList.remove("hidden");
 }
+
+// 20. Fire high-velocity Solenoid Rail-Bolt toward the mouse cursor
+function firePlayerCannon() {
+  const p = state.player;
+  if (p.reloadTimer > 0) return;
+  p.reloadTimer = p.reloadTime;
+
+  const aimAngle = Math.atan2(state.mouse.y - p.y, state.mouse.x - p.x);
+  const muzzleX = p.x + Math.cos(aimAngle) * 22;
+  const muzzleY = p.y + Math.sin(aimAngle) * 22;
+
+  state.projectiles.push({
+    owner: "player",
+    x: muzzleX,
+    y: muzzleY,
+    vx: Math.cos(aimAngle) * 530,
+    vy: Math.sin(aimAngle) * 530,
+    radius: 5,
+    dmg: p.damage,
+    life: 1.7,
+  });
+  state.shotsFired++;
+  spawnBurst(muzzleX, muzzleY, "#4fd1ff", 6, 85);
+  playSound("cannon");
+}
