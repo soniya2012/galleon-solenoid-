@@ -642,3 +642,46 @@ function handleEnemySunk(index) {
   }
   state.enemies.splice(index, 1);
 }
+
+// 26. Update rail-bolts, hit detection, reef blocks, and enemy sinking
+function updateProjectiles(dt) {
+  const p = state.player;
+  for (let i = state.projectiles.length - 1; i >= 0; i--) {
+    const b = state.projectiles[i];
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.life -= dt;
+
+    if (b.life <= 0 || b.x < -30 || b.x > WORLD.width + 30 || b.y < -30 || b.y > WORLD.height + 30) {
+      state.projectiles.splice(i, 1);
+      continue;
+    }
+
+    const hitReef = state.reefs.some((r) => Math.hypot(b.x - r.x, b.y - r.y) < r.r);
+    if (hitReef) {
+      spawnBurst(b.x, b.y, "#93c5fd", 5, 65);
+      state.projectiles.splice(i, 1);
+      continue;
+    }
+
+    if (b.owner === "player") {
+      let consumed = false;
+      for (let j = state.enemies.length - 1; j >= 0; j--) {
+        const e = state.enemies[j];
+        if (Math.hypot(b.x - e.x, b.y - e.y) < b.radius + e.radius) {
+          e.hp -= b.dmg;
+          state.shotsHit++;
+          consumed = true;
+          spawnBurst(b.x, b.y, "#4fd1ff", 6, 85);
+          playSound("hit");
+          if (e.hp <= 0) handleEnemySunk(j);
+          break;
+        }
+      }
+      if (consumed) state.projectiles.splice(i, 1);
+    } else if (Math.hypot(b.x - p.x, b.y - p.y) < b.radius + p.radius) {
+      damagePlayer(b.dmg);
+      state.projectiles.splice(i, 1);
+    }
+  }
+}
