@@ -239,3 +239,68 @@ function initRain() {
     speed: 380 + Math.random() * 180,
   }));
 }
+
+// 11. Show temporary phase announcement banner at the top of the canvas
+function showPhaseBanner(phaseCfg) {
+  dom.bannerRound.textContent = `ROUND ${phaseCfg.round} • ${ROUND_THEMES[phaseCfg.round].name.toUpperCase()}`;
+  dom.bannerTitle.textContent = `Phase ${phaseCfg.phase} – ${phaseCfg.title}`;
+  dom.bannerSubtitle.textContent = phaseCfg.subtitle;
+  dom.banner.classList.remove("hidden");
+  state.bannerTimer = 2.6;
+}
+
+// 12. Spawn all enemy vessels for the active phase around screen edges
+function startPhase(phaseIdx) {
+  state.phaseIndex = phaseIdx;
+  const cfg = PHASES[phaseIdx];
+  const prevRound = phaseIdx > 0 ? PHASES[phaseIdx - 1].round : 0;
+
+  state.enemies = [];
+  state.projectiles = [];
+  state.pulseWaves = [];
+  state.phaseClearDelay = 0;
+
+  if (cfg.round !== prevRound) {
+    state.reefs = generateReefs(ROUND_THEMES[cfg.round].reefs);
+    state.pickups = [];
+    state.player.x = WORLD.width * 0.5;
+    state.player.y = WORLD.height * 0.5;
+    state.player.speed = 0;
+  }
+
+  cfg.enemies.forEach((group) => {
+    const spec = ENEMY_TYPES[group.type];
+    for (let i = 0; i < group.count; i++) {
+      const edge = Math.floor(Math.random() * 4);
+      let x = 0;
+      let y = 0;
+      if (edge === 0) { x = Math.random() * WORLD.width; y = -35; }
+      else if (edge === 1) { x = WORLD.width + 35; y = Math.random() * WORLD.height; }
+      else if (edge === 2) { x = Math.random() * WORLD.width; y = WORLD.height + 35; }
+      else { x = -35; y: Math.random() * WORLD.height; }
+
+      state.enemies.push({
+        type: group.type,
+        label: spec.label,
+        x,
+        y,
+        angle: Math.atan2(state.player.y - y, state.player.x - x),
+        speed: spec.speed,
+        radius: spec.radius,
+        hp: spec.hp,
+        maxHp: spec.hp,
+        fireRate: spec.fireRate,
+        fireTimer: 0.7 + Math.random() * spec.fireRate,
+        dmg: spec.dmg,
+        projSpeed: spec.projSpeed,
+        score: spec.score,
+        color: spec.color,
+        trim: spec.trim,
+        strafeDir: Math.random() < 0.5 ? 1 : -1,
+      });
+    }
+  });
+
+  showPhaseBanner(cfg);
+  updateHud();
+}
