@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galleon Solenoid – 2D Sea Battle</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <header id="hud" aria-label="Game Heads-Up Display">
+      <div class="hud-group">
+        <div class="hud-card">
+          <span class="hud-label">ROUND</span>
+          <span id="hud-round" class="hud-value">1 / 5</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">PHASE</span>
+          <span id="hud-phase" class="hud-value">1 / 20</span>
+        </div>
+        <div class="hud-card wide">
+          <span class="hud-label" id="hud-zone-name">Ionized Coastal Waters</span>
+          <div class="bar-track">
+            <div id="phase-progress-bar" class="bar-fill phase-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-card wide">
+          <span class="hud-label">GALLEON HULL (<span id="hud-hp-text">120 / 120</span>)</span>
+          <div class="bar-track">
+            <div id="hp-bar" class="bar-fill hp-fill" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="hud-card wide">
+          <span class="hud-label">SOLENOID PULSE</span>
+          <div class="bar-track">
+            <div id="broadside-bar" class="bar-fill broadside-fill" style="width: 100%"></div>
+          </div>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-sound" class="icon-btn" type="button" title="Toggle Sound">🔊</button>
+          <button id="btn-pause" class="icon-btn" type="button" title="Pause Game (P)">⏸</button>
+        </div>
+      </div>
+    </header>
+  </div>
+</body>
+</html>
