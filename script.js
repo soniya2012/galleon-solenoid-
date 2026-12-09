@@ -685,3 +685,83 @@ function updateProjectiles(dt) {
     }
   }
 }
+
+// 27. Magnetically attract nearby pickups, update EMP waves, and advance phases
+function updateWorldAndProgression(dt) {
+  const p = state.player;
+
+  for (let i = state.pickups.length - 1; i >= 0; i--) {
+    const item = state.pickups[i];
+    item.life -= dt;
+    if (item.life <= 0) {
+      state.pickups.splice(i, 1);
+      continue;
+    }
+    const dx = p.x - item.x;
+    const dy = p.y - item.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 145 && dist > 1) {
+      item.x += (dx / dist) * 165 * dt;
+      item.y += (dy / dist) * 165 * dt;
+    }
+    if (dist < p.radius + 16) {
+      if (item.kind === "repair") {
+        p.hp = Math.min(p.maxHp, p.hp + 25);
+      } else {
+        p.broadsideCharge = 100;
+      }
+      playSound("pickup");
+      spawnBurst(item.x, item.y, "#4ade80", 10, 75);
+      state.pickups.splice(i, 1);
+    }
+  }
+
+  for (let i = state.pulseWaves.length - 1; i >= 0; i--) {
+    const w = state.pulseWaves[i];
+    w.life -= dt;
+    const progress = 1 - Math.max(0, w.life / w.maxLife);
+    w.radius = 18 + (w.maxRadius - 18) * progress;
+    if (w.life <= 0) state.pulseWaves.splice(i, 1);
+  }
+
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const pt = state.particles[i];
+    pt.x += pt.vx * dt;
+    pt.y += pt.vy * dt;
+    pt.life -= dt;
+    if (pt.life <= 0) state.particles.splice(i, 1);
+  }
+
+  if (state.bannerTimer > 0) {
+    state.bannerTimer -= dt;
+    if (state.bannerTimer <= 0) dom.banner.classList.add("hidden");
+  }
+
+  const currentTheme = ROUND_THEMES[PHASES[state.phaseIndex].round];
+  if (currentTheme.rain) {
+    state.raindrops.forEach((r) => {
+      r.x -= r.speed * 0.25 * dt;
+      r.y += r.speed * dt;
+      if (r.y > WORLD.height) {
+        r.y = -20;
+        r.x = Math.random() * (WORLD.width + 120);
+      }
+    });
+    if (Math.random() < 0.004) state.lightningAlpha = 0.35;
+  }
+  state.lightningAlpha = Math.max(0, state.lightningAlpha - dt * 1.4);
+
+  if (state.enemies.length === 0) {
+    state.phaseClearDelay += dt;
+    if (state.phaseClearDelay >= 1.1) {
+      const cfg = PHASES[state.phaseIndex];
+      if (state.phaseIndex === PHASES.length - 1) {
+        triggerVictory();
+      } else if (cfg.phase % 4 === 0) {
+        showRoundUpgrade(cfg.round);
+      } else {
+        startPhase(state.phaseIndex + 1);
+      }
+    }
+  }
+}
