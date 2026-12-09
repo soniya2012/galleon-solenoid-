@@ -1,0 +1,41 @@
+:root {
+  --bg-deep: #050f1d;
+  --bg-panel: rgba(8, 22, 40, 0.94);
+  --bg-card: rgba(13, 35, 60, 0.88);
+  --border-coil: rgba(79, 209, 255, 0.42);
+  --copper: #f09c42;
+  --gold-bright: #ffe082;
+  --cyan: #4fd1ff;
+  --cyan-glow: rgba(79, 209, 255, 0.35);
+  --text-main: #edf6ff;
+  --text-muted: #98b8d6;
+  --hp-green: #38d380;
+  --hp-warn: #f0a83a;
+  --hp-danger: #e45151;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: radial-gradient(circle at top, #0f2c4c 0%, var(--bg-deep) 78%);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  user-select: none;
+}
+
+#game-wrapper {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
