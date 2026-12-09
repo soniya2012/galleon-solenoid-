@@ -955,3 +955,69 @@ function updateHud() {
   dom.broadsideBar.style.width = `${Math.round(p.broadsideCharge)}%`;
   dom.score.textContent = state.score.toLocaleString();
 }
+
+// 30. Main requestAnimationFrame loop and user input event listeners
+function gameLoop(timestamp) {
+  const dt = Math.min(0.05, (timestamp - state.lastTime) / 1000 || 0.016);
+  state.lastTime = timestamp;
+  state.waveOffset += dt * 1.8;
+
+  if (state.mode === "playing") {
+    updatePlayer(dt);
+    updateEnemies(dt);
+    updateProjectiles(dt);
+    updateWorldAndProgression(dt);
+    updateHud();
+  }
+  render();
+  requestAnimationFrame(gameLoop);
+}
+
+window.addEventListener("keydown", (e) => {
+  state.keys[e.code] = true;
+  if ((e.code === "KeyP" || e.code === "Escape") && (state.mode === "playing" || state.mode === "paused")) {
+    togglePause();
+  }
+  if (e.code === "KeyE" && state.mode === "playing") {
+    fireBroadside();
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  state.keys[e.code] = false;
+});
+
+canvas.addEventListener("mousemove", (e) => {
+  const rect = canvas.getBoundingClientRect();
+  state.mouse.x = ((e.clientX - rect.left) / rect.width) * WORLD.width;
+  state.mouse.y = ((e.clientY - rect.top) / rect.height) * WORLD.height;
+});
+
+canvas.addEventListener("mousedown", (e) => {
+  if (e.button === 0) state.mouse.down = true;
+  if (e.button === 2 && state.mode === "playing") fireBroadside();
+});
+
+window.addEventListener("mouseup", (e) => {
+  if (e.button === 0) state.mouse.down = false;
+});
+
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+dom.btnStart.addEventListener("click", startNewGame);
+dom.btnResume.addEventListener("click", togglePause);
+dom.btnPause.addEventListener("click", togglePause);
+dom.btnRestartPause.addEventListener("click", startNewGame);
+dom.btnRetryRound.addEventListener("click", retryCurrentRound);
+dom.btnRestartOver.addEventListener("click", startNewGame);
+dom.btnPlayAgain.addEventListener("click", startNewGame);
+dom.btnSound.addEventListener("click", () => {
+  state.soundEnabled = !state.soundEnabled;
+  dom.btnSound.textContent = state.soundEnabled ? "🔊" : "🔇";
+});
+
+state.player = createPlayer();
+state.reefs = generateReefs(ROUND_THEMES[1].reefs);
+initRain();
+updateHud();
+requestAnimationFrame(gameLoop);
