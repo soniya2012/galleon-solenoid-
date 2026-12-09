@@ -356,3 +356,56 @@ function togglePause() {
     dom.pauseScreen.classList.add("hidden");
   }
 }
+
+// 17. Present the Round Cleared solenoid refit selection modal between rounds
+function showRoundUpgrade(clearedRound) {
+  state.mode = "upgrade";
+  dom.upgradeEyebrow.textContent = `ROUND ${clearedRound} CLEARED`;
+  dom.upgradeTitle.textContent = `Next: ${ROUND_THEMES[clearedRound + 1].name}`;
+  dom.upgradeOptions.innerHTML = "";
+
+  UPGRADES.forEach((upg) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "upgrade-card";
+    card.innerHTML = `<div class="u-icon">${upg.icon}</div><h4>${upg.title}</h4><p>${upg.desc}</p>`;
+    card.addEventListener("click", () => applyUpgrade(upg.id));
+    dom.upgradeOptions.appendChild(card);
+  });
+
+  dom.upgradeScreen.classList.remove("hidden");
+}
+
+// 18. Apply chosen solenoid refit and begin the next round's first phase
+function applyUpgrade(upgradeId) {
+  const p = state.player;
+  if (upgradeId === "hull") {
+    p.maxHp += 35;
+    p.hp = Math.min(p.maxHp, p.hp + 60);
+  } else if (upgradeId === "cannons") {
+    p.damage = Math.round(p.damage * 1.25);
+    p.reloadTime = Math.max(0.16, p.reloadTime * 0.82);
+  } else if (upgradeId === "sails") {
+    p.maxSpeed = Math.round(p.maxSpeed * 1.18);
+    p.turnSpeed *= 1.15;
+    p.broadsideRate *= 1.25;
+  }
+  playSound("pickup");
+  dom.upgradeScreen.classList.add("hidden");
+  state.mode = "playing";
+  startPhase(state.phaseIndex + 1);
+}
+
+// 19. Trigger Final Victory screen once Phase 20 is conquered
+function triggerVictory() {
+  state.mode = "victory";
+  playSound("victory");
+  const accuracy = state.shotsFired > 0 ? Math.round((state.shotsHit / state.shotsFired) * 100) : 100;
+  dom.victorySummary.innerHTML = `
+    <div class="summary-item"><span>Final Score</span><strong>${state.score.toLocaleString()}</strong></div>
+    <div class="summary-item"><span>Phases Completed</span><strong>20 / 20</strong></div>
+    <div class="summary-item"><span>Enemy Ships Sunk</span><strong>${state.shipsSunk}</strong></div>
+    <div class="summary-item"><span>Rail-Bolt Accuracy</span><strong>${accuracy}%</strong></div>
+  `;
+  dom.victoryScreen.classList.remove("hidden");
+}
