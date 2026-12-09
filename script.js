@@ -46,3 +46,43 @@ const ROUND_THEMES = {
   4: { name: "Dynamo Archipelago", waterTop: "#1c3152", waterBottom: "#0b152b", rain: false, reefs: 5 },
   5: { name: "Dread Solenoid Finale", waterTop: "#171f3b", waterBottom: "#070b1a", rain: true, reefs: 3 },
 };
+
+// 3. Configure all 20 phases distributed evenly across Rounds 1 through 5
+const PHASES = [
+  { phase: 1, round: 1, title: "First Charge", subtitle: "Test your solenoid rail-cannon on scout sloops.", enemies: [{ type: "sloop", count: 3 }] },
+  { phase: 2, round: 1, title: "Harbor Induction", subtitle: "Scout sloops and a coil brigantine approach.", enemies: [{ type: "sloop", count: 3 }, { type: "brigantine", count: 1 }] },
+  { phase: 3, round: 1, title: "Cross-Flux Skirmish", subtitle: "Outmaneuver twin coil brigantines.", enemies: [{ type: "sloop", count: 2 }, { type: "brigantine", count: 2 }] },
+  { phase: 4, round: 1, title: "Coastal Arc Blockade", subtitle: "Break the arc frigate's coastal blockade.", enemies: [{ type: "sloop", count: 2 }, { type: "frigate", count: 1 }] },
+
+  { phase: 5, round: 2, title: "Magnetic Wake", subtitle: "High-speed volt corsairs emerge from the trench.", enemies: [{ type: "corsair", count: 3 }, { type: "sloop", count: 2 }] },
+  { phase: 6, round: 2, title: "Lodestone Reefs", subtitle: "Navigate magnetized reefs while firing rail-bolts.", enemies: [{ type: "corsair", count: 3 }, { type: "brigantine", count: 2 }] },
+  { phase: 7, round: 2, title: "Spark Detonation", subtitle: "Use Solenoid EMP Pulse against shock mineships!", enemies: [{ type: "corsair", count: 2 }, { type: "fireship", count: 2 }, { type: "brigantine", count: 1 }] },
+  { phase: 8, round: 2, title: "Trench Commander", subtitle: "Sink the dual arc frigate squadron.", enemies: [{ type: "corsair", count: 2 }, { type: "frigate", count: 2 }] },
+
+  { phase: 9, round: 3, title: "Gathering Surge", subtitle: "Electrical storm clouds roll across the strait.", enemies: [{ type: "brigantine", count: 3 }, { type: "mortar", count: 1 }] },
+  { phase: 10, round: 3, title: "Plasma Barrage", subtitle: "Vaporize incoming plasma mortar shells with EMP.", enemies: [{ type: "corsair", count: 3 }, { type: "mortar", count: 2 }] },
+  { phase: 11, round: 3, title: "High-Voltage Gale", subtitle: "Arc frigates and shock ships charge through the rain.", enemies: [{ type: "frigate", count: 2 }, { type: "fireship", count: 2 }, { type: "brigantine", count: 2 }] },
+  { phase: 12, round: 3, title: "Tempest Dynamo", subtitle: "Destroy the storm fleet's vanguard.", enemies: [{ type: "frigate", count: 2 }, { type: "mortar", count: 2 }, { type: "corsair", count: 2 }] },
+
+  { phase: 13, round: 4, title: "Magneto Vanguard", subtitle: "Armored magneto ironclads enter the archipelago.", enemies: [{ type: "ironclad", count: 2 }, { type: "corsair", count: 3 }] },
+  { phase: 14, round: 4, title: "Overload Tide", subtitle: "Evade surging shock ships between the islands.", enemies: [{ type: "fireship", count: 4 }, { type: "frigate", count: 2 }] },
+  { phase: 15, round: 4, title: "Coil Siege Line", subtitle: "Break through mortar and ironclad crossfire.", enemies: [{ type: "ironclad", count: 2 }, { type: "mortar", count: 2 }, { type: "brigantine", count: 2 }] },
+  { phase: 16, round: 4, title: "Dynamo Gauntlet", subtitle: "Clear the magnetized archipelago armada.", enemies: [{ type: "ironclad", count: 3 }, { type: "frigate", count: 2 }, { type: "fireship", count: 2 }] },
+
+  { phase: 17, round: 5, title: "Outer Coil Ring", subtitle: "The Dread Solenoid Fleet's outer escort attacks.", enemies: [{ type: "frigate", count: 3 }, { type: "corsair", count: 3 }, { type: "mortar", count: 1 }] },
+  { phase: 18, round: 5, title: "Ferrite Bastion", subtitle: "Shatter the armored ironclad bastion.", enemies: [{ type: "ironclad", count: 3 }, { type: "mortar", count: 3 }] },
+  { phase: 19, round: 5, title: "Arc Reactor Rush", subtitle: "Survive the final escort wave before the flagship!", enemies: [{ type: "ironclad", count: 2 }, { type: "frigate", count: 2 }, { type: "fireship", count: 4 }] },
+  { phase: 20, round: 5, title: "Solenoid Dreadnought", subtitle: "Final Boss: Sink the Solenoid Dreadnought Flagship!", enemies: [{ type: "flagship", count: 1 }, { type: "corsair", count: 2 }, { type: "fireship", count: 2 }] },
+];
+
+// 4. Define stats and appearance properties for each enemy warship class
+const ENEMY_TYPES = {
+  sloop:      { label: "Scout Sloop",        hp: 36,  speed: 95,  radius: 17, fireRate: 2.3, dmg: 8,  projSpeed: 265, score: 100, color: "#5e4c3e", trim: "#7dd3fc" },
+  brigantine: { label: "Coil Brigantine",    hp: 65,  speed: 84,  radius: 21, fireRate: 1.9, dmg: 12, projSpeed: 285, score: 180, color: "#4b435c", trim: "#f59e0b" },
+  corsair:    { label: "Volt Corsair",       hp: 52,  speed: 134, radius: 18, fireRate: 1.5, dmg: 10, projSpeed: 320, score: 160, color: "#2d3e5e", trim: "#38bdf8" },
+  frigate:    { label: "Arc Frigate",        hp: 115, speed: 68,  radius: 25, fireRate: 1.4, dmg: 15, projSpeed: 300, score: 300, color: "#4a2736", trim: "#fbbf24" },
+  mortar:     { label: "Plasma Mortar",      hp: 80,  speed: 56,  radius: 21, fireRate: 2.4, dmg: 20, projSpeed: 250, score: 250, color: "#2e4b54", trim: "#fb7185" },
+  ironclad:   { label: "Magneto Ironclad",   hp: 165, speed: 55,  radius: 27, fireRate: 1.7, dmg: 18, projSpeed: 280, score: 380, color: "#3d4859", trim: "#93c5fd" },
+  fireship:   { label: "Shock Mineship",     hp: 40,  speed: 146, radius: 17, fireRate: 99,  dmg: 25, projSpeed: 0,   score: 210, color: "#7c231c", trim: "#fb923c" },
+  flagship:   { label: "Solenoid Flagship",  hp: 680, speed: 64,  radius: 40, fireRate: 1.0, dmg: 18, projSpeed: 315, score: 1500, color: "#1d1430", trim: "#38bdf8" },
+};
