@@ -187,3 +187,55 @@ function playSound(type) {
     return;
   }
 }
+
+// 8. Create or reset the player's Solenoid Galleon with baseline electromagnetic stats
+function createPlayer() {
+  return {
+    x: WORLD.width * 0.5,
+    y: WORLD.height * 0.5,
+    angle: 0,
+    speed: 0,
+    maxSpeed: 190,
+    turnSpeed: 2.6,
+    radius: 22,
+    hp: 120,
+    maxHp: 120,
+    damage: 25,
+    reloadTime: 0.32,
+    reloadTimer: 0,
+    broadsideCharge: 100,
+    broadsideRate: 18,
+    invulnTimer: 0,
+    wakeTimer: 0,
+  };
+}
+
+// 9. Generate non-overlapping lodestone reef obstacles away from center spawn
+function generateReefs(count) {
+  const reefs = [];
+  for (let i = 0; i < count; i++) {
+    let placed = false;
+    for (let attempt = 0; attempt < 30 && !placed; attempt++) {
+      const r = 24 + Math.random() * 20;
+      const x = 90 + Math.random() * (WORLD.width - 180);
+      const y = 90 + Math.random() * (WORLD.height - 180);
+      const distCenter = Math.hypot(x - WORLD.width / 2, y - WORLD.height / 2);
+      const overlaps = reefs.some((other) => Math.hypot(x - other.x, y - other.y) < r + other.r + 75);
+      if (distCenter > 150 && !overlaps) {
+        reefs.push({ x, y, r, seed: Math.random() * Math.PI * 2 });
+        placed = true;
+      }
+    }
+  }
+  return reefs;
+}
+
+// 10. Initialize ambient storm rain particles for electrified storm rounds
+function initRain() {
+  state.raindrops = Array.from({ length: 85 }, () => ({
+    x: Math.random() * WORLD.width,
+    y: Math.random() * WORLD.height,
+    len: 10 + Math.random() * 14,
+    speed: 380 + Math.random() * 180,
+  }));
+}
