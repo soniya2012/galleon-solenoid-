@@ -42,3 +42,12 @@ GAME FLOW
 - Round 5 (Dread Solenoid Finale)  – Phases 17–20 (Boss: Solenoid Dreadnought)
 - Final Victory
 - Game Completed
+
+CONTROLS
+--------
+- W / S or Up / Down Arrow   : Drive Turbines (Forward / Reverse)
+- A / D or Left / Right Arrow: Steer Rudder (Port / Starboard)
+- Mouse + Left Click / Space : Aim & Fire Solenoid Rail-Bolt
+- E or Right Click           : Unleash Solenoid EMP Pulse & Broadside Arcs
+- P or Esc                   : Pause / Resume Battle
+================================================================
