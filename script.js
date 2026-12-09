@@ -880,3 +880,60 @@ function render() {
     ctx.fillRect(0, 0, WORLD.width, WORLD.height);
   }
 }
+
+function drawShip(ship, isPlayer) {
+  ctx.save();
+  ctx.translate(ship.x, ship.y);
+  ctx.rotate(ship.angle);
+
+  const r = ship.radius;
+  ctx.fillStyle = isPlayer ? "#263b54" : ship.color;
+  ctx.strokeStyle = isPlayer ? "#4fd1ff" : ship.trim;
+  ctx.lineWidth = 2.2;
+
+  ctx.beginPath();
+  ctx.moveTo(r * 1.28, 0);
+  ctx.quadraticCurveTo(r * 0.5, r * 0.72, -r * 0.95, r * 0.58);
+  ctx.lineTo(-r * 1.05, -r * 0.58);
+  ctx.quadraticCurveTo(r * 0.5, -r * 0.72, r * 1.28, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  if (isPlayer) {
+    ctx.strokeStyle = "#f09c42";
+    ctx.lineWidth = 2.5;
+    [-0.45, -0.15, 0.15].forEach((offset) => {
+      ctx.beginPath();
+      ctx.moveTo(r * offset, -r * 0.42);
+      ctx.lineTo(r * offset, r * 0.42);
+      ctx.stroke();
+    });
+
+    ctx.fillStyle = ship.broadsideCharge >= 100 ? "#4fd1ff" : "#1e6b8f";
+    ctx.beginPath();
+    ctx.arc(-r * 0.15, 0, r * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+
+    const aim = Math.atan2(state.mouse.y - ship.y, state.mouse.x - ship.x) - ship.angle;
+    ctx.rotate(aim);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(0, -3.5, r * 1.05, 7);
+    ctx.fillStyle = "#4fd1ff";
+    ctx.fillRect(r * 0.4, -1.5, r * 0.65, 3);
+  } else {
+    ctx.fillStyle = "#d1d5db";
+    ctx.beginPath();
+    ctx.ellipse(r * 0.1, 0, r * 0.34, r * 0.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  if (!isPlayer && ship.hp < ship.maxHp) {
+    const barW = ship.radius * 1.8;
+    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.fillRect(ship.x - barW / 2, ship.y - ship.radius - 12, barW, 5);
+    ctx.fillStyle = ship.type === "flagship" ? "#4fd1ff" : "#ef4444";
+    ctx.fillRect(ship.x - barW / 2, ship.y - ship.radius - 12, barW * (ship.hp / ship.maxHp), 5);
+  }
+}
