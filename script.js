@@ -434,3 +434,50 @@ function firePlayerCannon() {
   spawnBurst(muzzleX, muzzleY, "#4fd1ff", 6, 85);
   playSound("cannon");
 }
+
+// 21. Unleash Solenoid EMP Shockwave and dual electromagnetic broadside arcs
+function fireBroadside() {
+  const p = state.player;
+  if (p.broadsideCharge < 100) return;
+  p.broadsideCharge = 0;
+
+  state.pulseWaves.push({ x: p.x, y: p.y, radius: 18, maxRadius: 215, life: 0.45, maxLife: 0.45 });
+
+  for (let i = state.projectiles.length - 1; i >= 0; i--) {
+    const b = state.projectiles[i];
+    if (b.owner === "enemy" && Math.hypot(b.x - p.x, b.y - p.y) < 215) {
+      spawnBurst(b.x, b.y, "#4fd1ff", 4, 60);
+      state.projectiles.splice(i, 1);
+    }
+  }
+
+  for (let j = state.enemies.length - 1; j >= 0; j--) {
+    const e = state.enemies[j];
+    if (Math.hypot(e.x - p.x, e.y - p.y) < 215 + e.radius) {
+      e.hp -= Math.round(p.damage * 1.4);
+      spawnBurst(e.x, e.y, "#7dd3fc", 8, 95);
+      if (e.hp <= 0) handleEnemySunk(j);
+    }
+  }
+
+  [-1, 1].forEach((side) => {
+    const baseAngle = p.angle + (Math.PI / 2) * side;
+    [-0.18, 0, 0.18].forEach((spread) => {
+      const a = baseAngle + spread;
+      state.projectiles.push({
+        owner: "player",
+        x: p.x + Math.cos(a) * 18,
+        y: p.y + Math.sin(a) * 18,
+        vx: Math.cos(a) * 460,
+        vy: Math.sin(a) * 460,
+        radius: 6,
+        dmg: Math.round(p.damage * 1.15),
+        life: 1.25,
+      });
+      state.shotsFired++;
+    });
+  });
+
+  spawnBurst(p.x, p.y, "#38bdf8", 18, 140);
+  playSound("pulse");
+}
