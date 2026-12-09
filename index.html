@@ -89,7 +89,56 @@
           <button id="btn-start" class="primary-btn" type="button">Start Game</button>
         </div>
       </section>
+
+      <section id="pause-screen" class="overlay hidden">
+        <div class="modal-card compact">
+          <p class="eyebrow">REACTOR STANDBY</p>
+          <h2>Battle Paused</h2>
+          <p class="subtitle" id="pause-status">Round 1 • Phase 1</p>
+          <div class="btn-row">
+            <button id="btn-resume" class="primary-btn" type="button">Resume Battle</button>
+            <button id="btn-restart-pause" class="secondary-btn" type="button">Restart Voyage</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="upgrade-screen" class="overlay hidden">
+        <div class="modal-card">
+          <p class="eyebrow" id="upgrade-eyebrow">ROUND 1 CLEARED</p>
+          <h2 id="upgrade-title">Prepare for Next Sector</h2>
+          <p class="subtitle">Select one solenoid refit before sailing into the next round:</p>
+          <div id="upgrade-options" class="upgrade-grid"></div>
+        </div>
+      </section>
+
+      <section id="gameover-screen" class="overlay hidden">
+        <div class="modal-card compact">
+          <p class="eyebrow danger">COIL OVERLOAD • HULL BREACHED</p>
+          <h2>Galleon Sunk</h2>
+          <p class="subtitle" id="gameover-stats">Reached Round 1, Phase 1 • Score: 0</p>
+          <div class="btn-row">
+            <button id="btn-retry-round" class="primary-btn" type="button">Retry Current Round</button>
+            <button id="btn-restart-over" class="secondary-btn" type="button">New Game</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="victory-screen" class="overlay hidden">
+        <div class="modal-card">
+          <p class="eyebrow gold">FINAL VICTORY</p>
+          <h2>Game Completed!</h2>
+          <p class="subtitle">
+            You conquered all <strong>5 Rounds</strong> and <strong>20 Phases</strong>, shattered the Solenoid Dreadnought, and mastered the electric seas!
+          </p>
+          <div id="victory-summary" class="summary-grid"></div>
+          <div class="btn-row">
+            <button id="btn-play-again" class="primary-btn" type="button">Play Again</button>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
