@@ -481,3 +481,81 @@ function fireBroadside() {
   spawnBurst(p.x, p.y, "#38bdf8", 18, 140);
   playSound("pulse");
 }
+
+// 22. Spawn visual particle bursts for electric arcs, explosions, and wakes
+function spawnBurst(x, y, color, count, maxSpeed) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const spd = 20 + Math.random() * maxSpeed;
+    state.particles.push({
+      x,
+      y,
+      vx: Math.cos(a) * spd,
+      vy: Math.sin(a) * spd,
+      radius: 2 + Math.random() * 4,
+      color,
+      life: 0.35 + Math.random() * 0.45,
+      maxLife: 0.8,
+    });
+  }
+}
+
+// 23. Update player turbine movement, lodestone reef collision, and weapon cooldowns
+function updatePlayer(dt) {
+  const p = state.player;
+  const forward = state.keys["KeyW"] || state.keys["ArrowUp"];
+  const reverse = state.keys["KeyS"] || state.keys["ArrowDown"];
+  const left = state.keys["KeyA"] || state.keys["ArrowLeft"];
+  const right = state.keys["KeyD"] || state.keys["ArrowRight"];
+
+  if (forward) p.speed = Math.min(p.maxSpeed, p.speed + 240 * dt);
+  else if (reverse) p.speed = Math.max(-p.maxSpeed * 0.5, p.speed - 195 * dt);
+  else p.speed *= Math.pow(0.25, dt);
+
+  const steerFactor = Math.abs(p.speed) > 15 ? 1 : 0.72;
+  if (left) p.angle -= p.turnSpeed * steerFactor * dt;
+  if (right) p.angle += p.turnSpeed * steerFactor * dt;
+
+  p.x += Math.cos(p.angle) * p.speed * dt;
+  p.y += Math.sin(p.angle) * p.speed * dt;
+
+  p.x = Math.max(p.radius + 6, Math.min(WORLD.width - p.radius - 6, p.x));
+  p.y = Math.max(p.radius + 6, Math.min(WORLD.height - p.radius - 6, p.y));
+
+  state.reefs.forEach((reef) => {
+    const dx = p.x - reef.x;
+    const dy = p.y - reef.y;
+    const dist = Math.hypot(dx, dy);
+    const minDist = p.radius + reef.r;
+    if (dist < minDist && dist > 0.01) {
+      const nx = dx / dist;
+      const ny = dy / dist;
+      p.x = reef.x + nx * minDist;
+      p.y = reef.y + ny * minDist;
+      p.speed *= 0.6;
+    }
+  });
+
+  if (p.reloadTimer > 0) p.reloadTimer -= dt;
+  if (p.invulnTimer > 0) p.invulnTimer -= dt;
+  p.broadsideCharge = Math.min(100, p.broadsideCharge + p.broadsideRate * dt);
+
+  p.wakeTimer -= dt;
+  if (Math.abs(p.speed) > 30 && p.wakeTimer <= 0) {
+    p.wakeTimer = 0.08;
+    state.particles.push({
+      x: p.x - Math.cos(p.angle) * 20,
+      y: p.y - Math.sin(p.angle) * 20,
+      vx: 0,
+      vy: 0,
+      radius: 5,
+      color: "rgba(125, 211, 252, 0.55)",
+      life: 0.45,
+      maxLife: 0.45,
+    });
+  }
+
+  if (state.mouse.down || state.keys["Space"]) {
+    firePlayerCannon();
+  }
+}
