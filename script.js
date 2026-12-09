@@ -86,3 +86,36 @@ const ENEMY_TYPES = {
   fireship:   { label: "Shock Mineship",     hp: 40,  speed: 146, radius: 17, fireRate: 99,  dmg: 25, projSpeed: 0,   score: 210, color: "#7c231c", trim: "#fb923c" },
   flagship:   { label: "Solenoid Flagship",  hp: 680, speed: 64,  radius: 40, fireRate: 1.0, dmg: 18, projSpeed: 315, score: 1500, color: "#1d1430", trim: "#38bdf8" },
 };
+
+// 5. Define solenoid refit upgrades offered after clearing Rounds 1 through 4
+const UPGRADES = [
+  { id: "hull", icon: "🛡️", title: "Faraday Titanium Hull", desc: "+35 Max Hull & restore 60 HP immediately." },
+  { id: "cannons", icon: "⚡", title: "Overclocked Solenoid Coils", desc: "+25% Rail-Bolt damage & 18% faster fire rate." },
+  { id: "sails", icon: "🧲", title: "High-Flux Dynamo Turbines", desc: "+18% speed, faster turning & faster EMP Pulse recharge." },
+];
+
+// 6. Central game state object holding player, entities, EMP pulses, and statistics
+const state = {
+  mode: "start",
+  phaseIndex: 0,
+  score: 0,
+  shotsFired: 0,
+  shotsHit: 0,
+  shipsSunk: 0,
+  soundEnabled: true,
+  bannerTimer: 0,
+  phaseClearDelay: 0,
+  lightningAlpha: 0,
+  waveOffset: 0,
+  lastTime: 0,
+  keys: {},
+  mouse: { x: WORLD.width * 0.65, y: WORLD.height * 0.5, down: false },
+  player: null,
+  enemies: [],
+  projectiles: [],
+  particles: [],
+  pulseWaves: [],
+  pickups: [],
+  reefs: [],
+  raindrops: [],
+};
